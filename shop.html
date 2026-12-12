@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Shop – VOUGE Luxury Fashion</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .shop-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .shop-results { font-size: 0.875rem; color: var(--text-muted); }
+    .shop-toolbar-right { display: flex; gap: 0.75rem; align-items: center; }
+    .sort-select {
+      padding: 0.6rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .sort-select:focus { border-color: var(--accent); }
+    .grid-toggle-btn {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all var(--transition);
+    }
+    .grid-toggle-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .active-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .filter-tag {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.8rem;
+      background: rgba(255,77,109,0.1);
+      color: var(--accent);
+      border-radius: var(--radius-xl);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .filter-tag button {
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 0.7rem;
+      padding: 0;
+    }
+    .filter-mobile-toggle {
+      display: none;
+    }
+    .search-bar-shop {
+      display: flex;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.55rem 1rem;
+      gap: 0.5rem;
+      min-width: 220px;
+    }
+    .search-bar-shop input {
+      border: none;
+      background: none;
+      outline: none;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    @media(max-width:992px){
+      .filter-mobile-toggle { display: flex; }
+      .filter-sidebar { display: none; }
+      .filter-sidebar.mobile-open { display: block; }
+      .shop-layout { grid-template-columns: 1fr; }
+    }
+    .rating-stars label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0.25rem 0;
+    }
+    .rating-stars input { accent-color: var(--accent); }
+    .star-display { color: #FFC107; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-logo">VOU<span>GE</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="shop.html" class="active">Shop</a></li>
+      <li><a href="index.html">Categories</a></li>
+      <li><a href="index.html">About</a></li>
+      <li><a href="index.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button id="dark-mode-toggle"><i class="fas fa-moon"></i></button>
+      <a href="index.html" class="nav-icon-btn"><i class="far fa-heart"></i><span class="nav-badge wishlist-badge">0</span></a>
+      <button class="nav-icon-btn" onclick="openCart()"><i class="fas fa-bag-shopping"></i><span class="nav-badge cart-badge">0</span></button>
+      <a href="index.html" class="nav-icon-btn"><i class="far fa-user"></i></a>
+      <button class="nav-hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- Cart Sidebar -->
+<div class="cart-sidebar-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<aside class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-sidebar-header">
+    <span class="cart-sidebar-title">Shopping Bag (<span class="cart-badge">0</span>)</span>
+    <button class="cart-sidebar-close" onclick="closeCart()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="cart-items" id="cart-items-list"></div>
+  <div class="cart-sidebar-footer">
+    <div class="cart-summary-row"><span>Subtotal</span><span class="cart-subtotal">₹0</span></div>
+    <div class="cart-summary-row cart-summary-total"><span>Total</span><span class="cart-total">₹0</span></div>
+    <a href="index.html" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:1rem"><i class="fas fa-lock"></i> Checkout</a>
+  </div>
+</aside>
+
+<div class="modal-overlay" id="quick-view-modal"><div class="modal"></div></div>
+<div id="toast-container"></div>
+<button id="back-to-top"><i class="fas fa-arrow-up"></i></button>
+
+<div class="container" style="padding-top:2.5rem;padding-bottom:4rem">
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <a href="index.html">Home</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Shop</span>
+  </div>
+
+  <div class="shop-layout" id="filter-form">
+    <!-- ── Filters ── -->
+    <aside class="filter-sidebar" id="filter-sidebar">
+      <!-- Search -->
+      <div class="filter-section">
+        <div class="search-bar-shop">
+          <i class="fas fa-search" style="color:var(--text-muted);font-size:0.8rem"></i>
+          <input type="text" id="shop-search" placeholder="Search products…">
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div class="filter-section">
+        <div class="filter-title">Category</div>
+        <label class="filter-option"><input type="checkbox" name="category" value="men"> Men</label>
+        <label class="filter-option"><input type="checkbox" name="category" value="women"> Women</label>
+        <label class="filter-option"><input type="checkbox" name="category" value="kids"> Kids</label>
+        <label class="filter-option"><input type="checkbox" name="category" value="shoes"> Shoes</label>
+        <label class="filter-option"><input type="checkbox" name="category" value="accessories"> Accessories</label>
+        <label class="filter-option"><input type="checkbox" name="category" value="bags"> Bags</label>
+        <label class="filter-option"><input type="checkbox" name="category" value="watches"> Watches</label>
+        <label class="filter-option"><input type="checkbox" name="category" value="sports"> Sports</label>
+      </div>
+
+      <!-- Size -->
+      <div class="filter-section">
+        <div class="filter-title">Size</div>
+        <div class="size-grid">
+          <button class="size-btn" data-size="XS">XS</button>
+          <button class="size-btn" data-size="S">S</button>
+          <button class="size-btn" data-size="M">M</button>
+          <button class="size-btn" data-size="L">L</button>
+          <button class="size-btn" data-size="XL">XL</button>
+          <button class="size-btn" data-size="XXL">XXL</button>
+          <button class="size-btn" data-size="3XL">3XL</button>
+          <button class="size-btn" data-size="4XL">4XL</button>
+        </div>
+      </div>
+
+      <!-- Color -->
+      <div class="filter-section">
+        <div class="filter-title">Color</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:0.5rem">
+          <div class="filter-color-swatch" style="background:#000" title="Black" data-color="black"></div>
+          <div class="filter-color-swatch" style="background:#fff;border-color:#ccc" title="White" data-color="white"></div>
+          <div class="filter-color-swatch" style="background:#FF4D6D" title="Red" data-color="red"></div>
+          <div class="filter-color-swatch" style="background:#3B82F6" title="Blue" data-color="blue"></div>
+          <div class="filter-color-swatch" style="background:#10B981" title="Green" data-color="green"></div>
+          <div class="filter-color-swatch" style="background:#F59E0B" title="Yellow" data-color="yellow"></div>
+          <div class="filter-color-swatch" style="background:#8B5CF6" title="Purple" data-color="purple"></div>
+          <div class="filter-color-swatch" style="background:#EC4899" title="Pink" data-color="pink"></div>
+          <div class="filter-color-swatch" style="background:#6B7280" title="Grey" data-color="grey"></div>
+          <div class="filter-color-swatch" style="background:#92400E" title="Brown" data-color="brown"></div>
+        </div>
+      </div>
+
+      <!-- Price -->
+      <div class="filter-section">
+        <div class="filter-title">Price Range</div>
+        <div class="price-range">
+          <input type="range" id="price-range" min="0" max="10000" value="10000" step="100">
+          <div class="price-range-display">
+            <span>₹0</span>
+            <span id="price-display">₹10,000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rating -->
+      <div class="filter-section">
+        <div class="filter-title">Rating</div>
+        <div class="rating-stars">
+          <label><input type="radio" name="rating" value="4"> <span class="star-display">★★★★</span><span style="font-size:0.8rem">& up</span></label>
+          <label><input type="radio" name="rating" value="3"> <span class="star-display">★★★</span><span style="font-size:0.8rem">& up</span></label>
+          <label><input type="radio" name="rating" value="2"> <span class="star-display">★★</span><span style="font-size:0.8rem">& up</span></label>
+        </div>
+      </div>
+
+      <!-- Brand -->
+      <div class="filter-section">
+        <div class="filter-title">Brand</div>
+        <label class="filter-option"><input type="checkbox" name="brand" value="vouge"> VOUGE</label>
+        <label class="filter-option"><input type="checkbox" name="brand" value="zara"> Zara</label>
+        <label class="filter-option"><input type="checkbox" name="brand" value="hm"> H&M</label>
+        <label class="filter-option"><input type="checkbox" name="brand" value="levis"> Levi's</label>
+        <label class="filter-option"><input type="checkbox" name="brand" value="puma"> Puma</label>
+        <label class="filter-option"><input type="checkbox" name="brand" value="adidas"> Adidas</label>
+      </div>
+
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:0.5rem" onclick="clearFilters()">
+        <i class="fas fa-xmark"></i> Clear Filters
+      </button>
+    </aside>
+
+    <!-- ── Products ── -->
+    <div>
+      <div class="shop-toolbar">
+        <div>
+          <div class="shop-results" id="results-count">Loading products…</div>
+        </div>
+        <div class="shop-toolbar-right">
+          <button class="btn btn-ghost btn-sm filter-mobile-toggle" onclick="document.getElementById('filter-sidebar').classList.toggle('mobile-open')">
+            <i class="fas fa-filter"></i> Filters
+          </button>
+          <select class="sort-select" id="sort-select" onchange="applyFilters()">
+            <option value="newest">Newest First</option>
+            <option value="trending">Trending</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="rating">Best Rated</option>
+            <option value="best_seller">Best Selling</option>
+          </select>
+          <button class="grid-toggle-btn active" id="grid-4" onclick="setGrid(4, this)" title="4 columns">
+            <i class="fas fa-grip"></i>
+          </button>
+          <button class="grid-toggle-btn" id="grid-3" onclick="setGrid(3, this)" title="3 columns">
+            <i class="fas fa-th-large"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Filter Tags -->
+      <div class="active-filters" id="active-filters"></div>
+
+      <!-- Product Grid -->
+      <div class="product-grid" id="products-grid"></div>
+
+      <!-- Pagination -->
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 VOUGE Fashion. All rights reserved.</div>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+<script>
+let currentPage = 1;
+let totalPages = 1;
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Parse URL params
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('category')) {
+    const cb = document.querySelector(`input[name="category"][value="${params.get('category')}"]`);
+    if (cb) cb.checked = true;
+  }
+  loadShopProducts();
+
+  // Color swatches
+  document.querySelectorAll('.filter-color-swatch').forEach(s => {
+    s.addEventListener('click', () => {
+      s.classList.toggle('active');
+      applyFilters();
+    });
+  });
+
+  // Size buttons
+  document.querySelectorAll('.size-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.classList.toggle('active');
+      applyFilters();
+    });
+  });
+
+  // Category, brand, rating checkboxes
+  document.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(inp => {
+    inp.addEventListener('change', applyFilters);
+  });
+
+  // Search
+  let searchT;
+  document.getElementById('shop-search')?.addEventListener('input', () => {
+    clearTimeout(searchT);
+    searchT = setTimeout(applyFilters, 400);
+  });
+});
+
+async function loadShopProducts(page = 1) {
+  const grid = document.getElementById('products-grid');
+  grid.innerHTML = Array(8).fill(0).map(() => `<div class="skeleton-card"><div class="skeleton skeleton-image" style="height:280px"></div><div class="skeleton-body"><div class="skeleton skeleton-line w60"></div><div class="skeleton skeleton-line w80"></div></div></div>`).join('');
+
+  const params = buildFilterParams();
+  params.page = page;
+  params.limit = 12;
+
+  try {
+    const res = await fetch(`${API_BASE}/products?${new URLSearchParams(params)}`);
+    const data = await res.json();
+    renderProducts(grid, data.products || []);
+    document.getElementById('results-count').textContent = `${data.total || 0} products found`;
+    totalPages = data.total_pages || 1;
+    renderPagination();
+    updateActiveFilters(params);
+  } catch {
+    const mocks = getMockProducts();
+    renderProducts(grid, mocks);
+    document.getElementById('results-count').textContent = `${mocks.length} products found`;
+    totalPages = 1;
+    renderPagination();
+  }
+}
+
+function buildFilterParams() {
+  const params = {};
+  const categories = [...document.querySelectorAll('input[name="category"]:checked')].map(i => i.value);
+  const brands = [...document.querySelectorAll('input[name="brand"]:checked')].map(i => i.value);
+  const sizes = [...document.querySelectorAll('.size-btn.active')].map(b => b.dataset.size);
+  const colors = [...document.querySelectorAll('.filter-color-swatch.active')].map(s => s.dataset.color);
+  const rating = document.querySelector('input[name="rating"]:checked')?.value;
+  const priceMax = document.getElementById('price-range')?.value;
+  const sort = document.getElementById('sort-select')?.value;
+  const search = document.getElementById('shop-search')?.value;
+  if (categories.length) params.categories = categories.join(',');
+  if (brands.length) params.brands = brands.join(',');
+  if (sizes.length) params.sizes = sizes.join(',');
+  if (colors.length) params.colors = colors.join(',');
+  if (rating) params.rating_min = rating;
+  if (priceMax && priceMax < 10000) params.price_max = priceMax;
+  if (sort) params.sort = sort;
+  if (search) params.search = search;
+  return params;
+}
+
+function applyFilters() { currentPage = 1; loadShopProducts(1); }
+
+function clearFilters() {
+  document.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(i => i.checked = false);
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.filter-color-swatch').forEach(s => s.classList.remove('active'));
+  document.getElementById('price-range').value = 10000;
+  document.getElementById('price-display').textContent = '₹10,000';
+  document.getElementById('shop-search').value = '';
+  applyFilters();
+}
+
+function updateActiveFilters(params) {
+  const container = document.getElementById('active-filters');
+  const tags = [];
+  if (params.categories) params.categories.split(',').forEach(c => tags.push({ label: c, key: 'categories', val: c }));
+  if (params.brands) params.brands.split(',').forEach(b => tags.push({ label: b, key: 'brands', val: b }));
+  if (params.sizes) params.sizes.split(',').forEach(s => tags.push({ label: `Size: ${s}`, key: 'sizes', val: s }));
+  if (params.colors) params.colors.split(',').forEach(c => tags.push({ label: c, key: 'colors', val: c }));
+  if (params.price_max) tags.push({ label: `Max ₹${Number(params.price_max).toLocaleString()}`, key: 'price' });
+  container.innerHTML = tags.map(t => `<div class="filter-tag">${t.label} <button onclick="removeFilter('${t.key}','${t.val}')">×</button></div>`).join('');
+}
+
+function removeFilter(key, val) {
+  if (key === 'categories') { const cb = document.querySelector(`input[name="category"][value="${val}"]`); if (cb) cb.checked = false; }
+  if (key === 'brands') { const cb = document.querySelector(`input[name="brand"][value="${val}"]`); if (cb) cb.checked = false; }
+  if (key === 'sizes') { document.querySelectorAll('.size-btn').forEach(b => { if (b.dataset.size === val) b.classList.remove('active'); }); }
+  if (key === 'colors') { document.querySelectorAll('.filter-color-swatch').forEach(s => { if (s.dataset.color === val) s.classList.remove('active'); }); }
+  if (key === 'price') { document.getElementById('price-range').value = 10000; }
+  applyFilters();
+}
+
+function renderPagination() {
+  const container = document.getElementById('pagination');
+  let html = `<button class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage===1?'disabled':''}>‹</button>`;
+  for (let i = 1; i <= Math.min(totalPages, 8); i++) {
+    html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goToPage(${i})">${i}</button>`;
+  }
+  html += `<button class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage===totalPages?'disabled':''}>›</button>`;
+  container.innerHTML = html;
+}
+
+function goToPage(page) {
+  if (page < 1 || page > totalPages) return;
+  currentPage = page;
+  loadShopProducts(page);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setGrid(cols, btn) {
+  document.querySelectorAll('.grid-toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const grid = document.getElementById('products-grid');
+  grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+}
+</script>
+</body>
+</html>
